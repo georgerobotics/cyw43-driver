@@ -273,6 +273,12 @@ void cyw43_cb_tcpip_set_link_down(cyw43_t *self, int itf) {
 }
 
 int cyw43_tcpip_link_status(cyw43_t *self, int itf) {
+    if (itf == CYW43_ITF_STA) {
+        int wifi_status = cyw43_wifi_link_status(self, itf);
+        if (wifi_status != CYW43_LINK_JOIN) {
+            return wifi_status;
+        }
+    }
     struct netif *netif = &self->netif[itf];
     if ((netif->flags & (NETIF_FLAG_UP | NETIF_FLAG_LINK_UP)) == (NETIF_FLAG_UP | NETIF_FLAG_LINK_UP)) {
         bool have_address = false;
