@@ -217,6 +217,7 @@ static void cyw43_poll_func(void) {
         // Host-initiated disassociation: clear state and send DISASSOC.
         self->pend_disassoc = false;
         self->wifi_join_state = 0x0000;
+        cyw43_cb_tcpip_set_link_down(self, CYW43_ITF_STA);
         cyw43_ll_ioctl(&self->cyw43_ll, CYW43_IOCTL_SET_DISASSOC, 0, NULL, CYW43_ITF_STA);
     }
 
@@ -329,7 +330,7 @@ void cyw43_cb_process_async_event(void *cb_data, const cyw43_async_event_t *ev) 
             self->wifi_scan_state = 2;
         }
 
-    } else if (ev->event_type == CYW43_EV_DISASSOC && ev->interface == CYW43_ITF_STA) {
+    } else if ((ev->event_type == CYW43_EV_DISASSOC || ev->event_type == CYW43_EV_DISASSOC_IND) && ev->interface == CYW43_ITF_STA) {
         cyw43_cb_tcpip_set_link_down(self, CYW43_ITF_STA);
         if ((self->wifi_join_state & WIFI_JOIN_STATE_KIND_MASK) == WIFI_JOIN_STATE_ACTIVE) {
             // Firmware-initiated disassociation: restart the join state.
@@ -357,11 +358,13 @@ void cyw43_cb_process_async_event(void *cb_data, const cyw43_async_event_t *ev) 
             // Success setting SSID
         } else if (ev->status == 3 && ev->reason == 0) {
             self->wifi_join_state = WIFI_JOIN_STATE_NONET;
+            cyw43_cb_tcpip_set_link_down(self, CYW43_ITF_STA);
             // No matching SSID found (could be out of range, or down)
         } else {
             // Other failure setting SSID
             CYW43_DEBUG("link error status %u\n", (unsigned int)ev->status);
             self->wifi_join_state = WIFI_JOIN_STATE_FAIL;
+            cyw43_cb_tcpip_set_link_down(self, CYW43_ITF_STA);
         }
     } else if (ev->event_type == CYW43_EV_AUTH) {
         if (ev->status == 0) {
@@ -379,12 +382,17 @@ void cyw43_cb_process_async_event(void *cb_data, const cyw43_async_event_t *ev) 
             // Cannot authenticate
             CYW43_DEBUG("auth error status %u\n", (unsigned int)ev->status);
             self->wifi_join_state = WIFI_JOIN_STATE_BADAUTH;
+            cyw43_cb_tcpip_set_link_down(self, CYW43_ITF_STA);
         }
-    } else if (ev->event_type == CYW43_EV_DEAUTH_IND) {
+    } else if (ev->event_type == CYW43_EV_DEAUTH_IND && ev->interface == CYW43_ITF_STA) {
+        cyw43_cb_tcpip_set_link_down(self, CYW43_ITF_STA);
         if (ev->status == 0 && ev->reason == 2) {
             // Deauth, probably because password was wrong; disassociate
             self->pend_disassoc = true;
             cyw43_schedule_internal_poll_dispatch(cyw43_poll_func);
+        } else if ((self->wifi_join_state & WIFI_JOIN_STATE_KIND_MASK) == WIFI_JOIN_STATE_ACTIVE) {
+            // Peer-initiated deauth: restart the join state.
+            self->wifi_join_state = WIFI_JOIN_STATE_ACTIVE;
         }
     } else if (ev->event_type == CYW43_EV_LINK) {
         if (ev->status == 0) {
@@ -412,6 +420,7 @@ void cyw43_cb_process_async_event(void *cb_data, const cyw43_async_event_t *ev) 
             // PSK_SUP failure
             CYW43_DEBUG("auth psk status %u\n", (unsigned int)ev->status);
             self->wifi_join_state = WIFI_JOIN_STATE_BADAUTH;
+            cyw43_cb_tcpip_set_link_down(self, CYW43_ITF_STA);
         }
     } else if (ev->event_type == CYW43_EV_ICV_ERROR) {
         self->pend_rejoin = true;
@@ -673,6 +682,7 @@ int cyw43_wifi_leave(cyw43_t *self, int itf) {
     CYW43_THREAD_ENTER;
     if (itf == CYW43_ITF_STA) {
         self->wifi_join_state = 0x0000;
+        cyw43_cb_tcpip_set_link_down(self, CYW43_ITF_STA);
     }
     // Disassociate with SSID
     int ret = cyw43_ioctl(self, CYW43_IOCTL_SET_DISASSOC, 0, NULL, itf);
