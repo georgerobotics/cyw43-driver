@@ -634,7 +634,9 @@ static uint32_t cyw43_ll_wifi_parse_ie_auth(uint8_t *ie, int wpa) {
         idx += IEEE_802_11_OUI_LEN;
         switch (ie[idx]) {
             case AKM_PSK:
-                security |= CYW43_AUTH_FLAG_WPA2_SECURITY;
+                if (!wpa) {
+                    security |= CYW43_AUTH_FLAG_WPA2_SECURITY;
+                }
                 break;
             case AKM_PSK_SHA256:
                 security |= CYW43_AUTH_FLAG_WPA2_SECURITY | CYW43_AUTH_FLAG_WPA2_SHA256_SECURITY;
