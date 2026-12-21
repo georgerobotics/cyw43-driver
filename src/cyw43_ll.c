@@ -710,8 +710,11 @@ static void cyw43_ll_wifi_parse_scan_result(cyw43_async_event_t *ev) {
         // Skip the vendor OUI and type so the fields line up with an RSN IE.
         security |= cyw43_ll_wifi_parse_ie_auth(ie_wpa + 4, 1);
     }
-    if (scan_res->bss.capability & DOT11_CAP_PRIVACY) {
-        security |= CYW43_AUTH_FLAG_WEP_ENABLED;
+    if (security == 0 && (scan_res->bss.capability & DOT11_CAP_PRIVACY)) {
+        // The privacy bit is set by all encrypted APs, so it only indicates WEP if no
+        // other security was found.  This also covers an AP with an RSN/WPA IE that
+        // can't be parsed, so that it's not reported as being open.
+        security = CYW43_AUTH_FLAG_WEP_ENABLED;
     }
 
     ev->u.scan_result.channel &= 0xff;
