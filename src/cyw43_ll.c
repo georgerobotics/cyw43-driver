@@ -1640,6 +1640,10 @@ int cyw43_ll_bus_init(cyw43_ll_t *self_in, const uint8_t *mac) {
 
     #else
 
+    // Initialise SDIO bus
+    // IRQ priority only needs to be higher than CYW43_THREAD_ENTER/EXIT protection (PENDSV)
+    cyw43_sdio_init();
+
     // enumerate SDIO bus
     cyw43_sdio_transfer(0, 0, NULL); // ignore any errors
     cyw43_sdio_transfer(5, 0, NULL); // ignore any errors

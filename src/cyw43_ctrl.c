@@ -143,12 +143,6 @@ static int cyw43_ensure_up(cyw43_t *self) {
     cyw43_hal_pin_high(CYW43_PIN_WL_REG_ON);
     cyw43_delay_ms(50);
 
-    #if !CYW43_USE_SPI
-    // Initialise SDIO bus
-    // IRQ priority only needs to be higher than CYW43_THREAD_ENTER/EXIT protection (PENDSV)
-    cyw43_sdio_init();
-    #endif
-
     // Get the MAC address if necessary.
     const uint8_t *mac = NULL;
     #if !CYW43_USE_OTP_MAC
