@@ -102,15 +102,11 @@ void cyw43_deinit(cyw43_t *self) {
     cyw43_cb_tcpip_deinit(self, 0);
     cyw43_cb_tcpip_deinit(self, 1);
 
-    // Turn off the SDIO bus.
     #if USE_SDIOIT
     cyw43_sdio_set_irq(false);
     #endif
-    #if !CYW43_USE_SPI
-    cyw43_sdio_deinit();
-    #endif
 
-    // Power off the WLAN chip and make sure all state is reset.
+    // Turn off the bus, power off the WLAN chip and make sure all state is reset.
     cyw43_ll_deinit(&self->cyw43_ll);
     cyw43_init(self);
 

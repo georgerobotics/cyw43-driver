@@ -1155,3 +1155,4 @@ cyw43_sdio_transfer(cmd=52, arg=00000600)
 cyw43_sdio_transfer(cmd=52, arg=00000600)
 cyw43_sdio_transfer(cmd=52, arg=00000600)
 [CYW43] F2 not ready
+cyw43_sdio_deinit()

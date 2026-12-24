@@ -300,6 +300,7 @@ void cyw43_ll_deinit(cyw43_ll_t *self_in) {
     cyw43_spi_deinit(self);
     #else
     (void)self_in;
+    cyw43_sdio_deinit();
     #endif
 }
 
