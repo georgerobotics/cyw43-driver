@@ -300,6 +300,7 @@ void cyw43_ll_deinit(cyw43_ll_t *self_in) {
     cyw43_spi_deinit(self);
     #else
     (void)self_in;
+    cyw43_sdio_deinit();
     #endif
 }
 
@@ -1640,6 +1641,10 @@ int cyw43_ll_bus_init(cyw43_ll_t *self_in, const uint8_t *mac) {
 
     #else
 
+    // Initialise SDIO bus
+    // IRQ priority only needs to be higher than CYW43_THREAD_ENTER/EXIT protection (PENDSV)
+    cyw43_sdio_init();
+
     // enumerate SDIO bus
     cyw43_sdio_transfer(0, 0, NULL); // ignore any errors
     cyw43_sdio_transfer(5, 0, NULL); // ignore any errors
@@ -1948,6 +1953,7 @@ fail:
     // Note: CYW43_FAIL_FAST_CHECK() stays at each site rather than moving here, since it is designed
     // to locate the failure point.
     cyw43_ll_deinit(self_in);
+    cyw43_ll_init(self_in, self->cb_data); // reset state, ready for another attempt
     return ret;
 }
 
