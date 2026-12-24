@@ -19481,4 +19481,6 @@ static const unsigned char w43439_sdio_1yn_7_95_59_clm[4752] CYW43_RESOURCE_ATTR
 };
 
 #define cyw43_chipset_firmware_blob w43439_sdio_1yn_7_95_59_firmware
+#define cyw43_chipset_firmware_len sizeof(w43439_sdio_1yn_7_95_59_firmware)
 #define cyw43_chipset_clm_blob w43439_sdio_1yn_7_95_59_clm
+#define cyw43_chipset_clm_len sizeof(w43439_sdio_1yn_7_95_59_clm)

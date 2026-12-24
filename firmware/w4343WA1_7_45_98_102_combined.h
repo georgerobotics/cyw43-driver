@@ -35720,4 +35720,6 @@ static const unsigned char w4343WA1_7_45_98_102_clm[7222] CYW43_RESOURCE_ATTRIBU
 };
 
 #define cyw43_chipset_firmware_blob w4343WA1_7_45_98_102_firmware
+#define cyw43_chipset_firmware_len sizeof(w4343WA1_7_45_98_102_firmware)
 #define cyw43_chipset_clm_blob w4343WA1_7_45_98_102_clm
+#define cyw43_chipset_clm_len sizeof(w4343WA1_7_45_98_102_clm)

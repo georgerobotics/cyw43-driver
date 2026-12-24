@@ -60,8 +60,12 @@
 #endif
 
 // This include should define:
-// - a cyw43_chipset_firmware_blob[] variable,
-// - a cyw43_chipset_clm_blob[] variable.
+// - cyw43_chipset_firmware_blob, a pointer to (or array of) the firmware data,
+// - cyw43_chipset_firmware_len, the length of the firmware in bytes,
+// - cyw43_chipset_clm_blob, a pointer to (or array of) the CLM data,
+// - cyw43_chipset_clm_len, the length of the CLM in bytes.
+// The lengths don't need to be compile-time constants.  The firmware data must be
+// readable up to its length rounded up to a multiple of 4 (SPI) or 64 (SDIO) bytes.
 #ifndef CYW43_CHIPSET_FIRMWARE_INCLUDE_FILE
 #if CYW43_ENABLE_BLUETOOTH
 #define CYW43_CHIPSET_FIRMWARE_INCLUDE_FILE "firmware/wb43439A0_7_95_49_00_combined.h"

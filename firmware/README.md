@@ -9,7 +9,9 @@ The binary blobs are converted to a header file, for example:
     xxd -i cyfmac43439-sdio.bin
 
 The macros `cyw43_chipset_firmware_blob` and `cyw43_chipset_clm_blob` are then
-defined to the firmware and CLM blob arrays respectively, and then used externally.
+defined to the firmware and CLM blob arrays respectively, with `cyw43_chipset_firmware_len`
+and `cyw43_chipset_clm_len` defined to the (byte) size of these arrays.  These macros
+are then used externally.
 
 The Bluetooth firmware binary for the 43439 (eg found on the Raspberry Pi Pico W)
 is available as a static array in `cyw43_btfw_43439.h` and has the following format:
