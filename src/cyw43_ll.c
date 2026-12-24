@@ -1784,13 +1784,13 @@ alp_set:
     cyw43_write_backplane(self, SOCSRAM_BANKX_PDA, 4, 0);
 
     // Check that valid chipset firmware exists at the given source address.
-    ret = cyw43_check_valid_chipset_firmware(self, sizeof(cyw43_chipset_firmware_blob), cyw43_chipset_firmware_blob);
+    ret = cyw43_check_valid_chipset_firmware(self, cyw43_chipset_firmware_len, cyw43_chipset_firmware_blob);
     if (ret != 0) {
         goto fail;
     }
 
     // Download the main WiFi firmware blob to the 43xx device.
-    ret = cyw43_download_resource(self, 0x00000000, CYW43_WRITE_BYTES_PAD(sizeof(cyw43_chipset_firmware_blob)), cyw43_chipset_firmware_blob);
+    ret = cyw43_download_resource(self, 0x00000000, CYW43_WRITE_BYTES_PAD(cyw43_chipset_firmware_len), cyw43_chipset_firmware_blob);
     if (ret != 0) {
         goto fail;
     }
@@ -1911,9 +1911,9 @@ f2_ready:
 
     cyw43_ll_bus_sleep(self_in, false);
 
-    // Load the CLM data; it sits just after main firmware
+    // Load the CLM data.
     CYW43_VDEBUG("cyw43_clm_load start\n");
-    cyw43_clm_load(self, cyw43_chipset_clm_blob, sizeof(cyw43_chipset_clm_blob));
+    cyw43_clm_load(self, cyw43_chipset_clm_blob, cyw43_chipset_clm_len);
     CYW43_VDEBUG("cyw43_clm_load done\n");
 
     cyw43_write_iovar_u32(self, "bus:txglom", 0, WWD_STA_INTERFACE); // tx glomming off
