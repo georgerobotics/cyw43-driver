@@ -151,6 +151,8 @@ static int cyw43_ensure_up(cyw43_t *self) {
     // Initialise the low-level driver.
     int ret = cyw43_ll_bus_init(&self->cyw43_ll, mac);
     if (ret != 0) {
+        // Power off the WL chip.
+        cyw43_hal_pin_low(CYW43_PIN_WL_REG_ON);
         return ret;
     }
 
