@@ -149,16 +149,17 @@ static int cyw43_ensure_up(cyw43_t *self) {
     cyw43_sdio_init();
     #endif
 
-    // Initialise the low-level driver
+    // Get the MAC address if necessary.
+    const uint8_t *mac = NULL;
     #if !CYW43_USE_OTP_MAC
     cyw43_hal_get_mac(CYW43_HAL_MAC_WLAN0, self->mac);
-
-    int ret = cyw43_ll_bus_init(&self->cyw43_ll, self->mac);
+    mac = self->mac;
     #else
     // Not setting mac address. It should come from otp
-    int ret = cyw43_ll_bus_init(&self->cyw43_ll, NULL);
     #endif
 
+    // Initialise the low-level driver.
+    int ret = cyw43_ll_bus_init(&self->cyw43_ll, mac);
     if (ret != 0) {
         return ret;
     }
@@ -187,7 +188,7 @@ static int cyw43_ensure_up(cyw43_t *self) {
     // Kick things off
     cyw43_schedule_internal_poll_dispatch(cyw43_poll_func);
 
-    return ret;
+    return 0;
 }
 
 // This function must always be executed at the level where CYW43_THREAD_ENTER is effectively active
