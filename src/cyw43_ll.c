@@ -1016,11 +1016,9 @@ static int sdpcm_process_rx_packet(cyw43_int_t *self, uint8_t *buf, size_t *out_
             }
             // TODO extract and check/use the interface number from ioctl_header->flags
             // at this point the packet matches the last request sent and can be processed
-            #pragma GCC diagnostic push
-            #pragma GCC diagnostic ignored "-Wcast-qual"
-            uint8_t *payload = (uint8_t *)ioctl_header + IOCTL_HEADER_LEN;
-            size_t len = header->size - ((const uint8_t *)payload - (const uint8_t *)header);
-            #pragma GCC diagnostic pop
+            size_t payload_offset = header->header_length + IOCTL_HEADER_LEN;
+            uint8_t *payload = buf + payload_offset;
+            size_t len = header->size - payload_offset;
             *out_len = len;
             *out_buf = payload;
             CYW43_VDEBUG("got ioctl response id=0x%x len=%d\n", id, len);
@@ -1037,11 +1035,9 @@ static int sdpcm_process_rx_packet(cyw43_int_t *self, uint8_t *buf, size_t *out_
             // get the interface number
             int itf = bdc_header->flags2;
             // get payload (skip variable length header)
-            #pragma GCC diagnostic push
-            #pragma GCC diagnostic ignored "-Wcast-qual"
-            uint8_t *payload = (uint8_t *)bdc_header + BDC_HEADER_LEN + (bdc_header->data_offset << 2);
-            size_t len = header->size - ((const uint8_t *)payload - (const uint8_t *)header);
-            #pragma GCC diagnostic pop
+            size_t payload_offset = header->header_length + BDC_HEADER_LEN + (bdc_header->data_offset << 2);
+            uint8_t *payload = buf + payload_offset;
+            size_t len = header->size - payload_offset;
 
             // at this point we have just the payload, ready to process
             *out_len = len | (uint32_t)itf << 31;
@@ -1057,11 +1053,9 @@ static int sdpcm_process_rx_packet(cyw43_int_t *self, uint8_t *buf, size_t *out_
             // get bdc header
             const struct sdpcm_bdc_header_t *bdc_header = (const void *)&buf[header->header_length];
             // get payload (skip variable length header)
-            #pragma GCC diagnostic push
-            #pragma GCC diagnostic ignored "-Wcast-qual"
-            uint8_t *payload = (uint8_t *)bdc_header + BDC_HEADER_LEN + (bdc_header->data_offset << 2);
-            size_t len = header->size - ((const uint8_t *)payload - (const uint8_t *)header);
-            #pragma GCC diagnostic pop
+            size_t payload_offset = header->header_length + BDC_HEADER_LEN + (bdc_header->data_offset << 2);
+            uint8_t *payload = buf + payload_offset;
+            size_t len = header->size - payload_offset;
 
             // payload is actually an ethernet packet with type 0x886c
             if (!(payload[12] == 0x88 && payload[13] == 0x6c)) {
