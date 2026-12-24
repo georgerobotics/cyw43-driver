@@ -1953,6 +1953,7 @@ fail:
     // Note: CYW43_FAIL_FAST_CHECK() stays at each site rather than moving here, since it is designed
     // to locate the failure point.
     cyw43_ll_deinit(self_in);
+    cyw43_ll_init(self_in, self->cb_data); // reset state, ready for another attempt
     return ret;
 }
 
